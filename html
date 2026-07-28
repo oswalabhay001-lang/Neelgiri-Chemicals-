@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OneERP · Neelgiri Chemicals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  :root{
+    --ink:#12201F;         /* near-black teal-charcoal */
+    --petrol:#1F4B4A;      /* primary deep teal */
+    --petrol-light:#2E6B67;
+    --steel:#5B6B6C;       /* neutral secondary text */
+    --line:#D8DED9;        /* hairline borders */
+    --bg:#EEF1EC;          /* cool off-white page bg */
+    --panel:#FFFFFF;
+    --amber:#C97A2B;       /* accent / warnings */
+    --amber-soft:#F5E4CE;
+    --red:#B3462C;
+    --red-soft:#F6DCD4;
+    --green:#2E6B4F;
+    --green-soft:#DCEAE0;
+    --blue:#2E5A8C;
+    --blue-soft:#DCE6F2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  ::selection{background:var(--amber-soft)}
+  #root{min-height:100vh;}
+  a{color:inherit}
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#c7cfc9;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app-shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh;}
+  .sidebar{background:var(--ink);color:#DCE6E3;display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh;}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px 8px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:14px;}
+  .brand-mark{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--amber),#8f5417);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono';font-weight:600;color:#1a1a1a;font-size:13px;flex-shrink:0;}
+  .brand-name{font-size:13.5px;font-weight:600;letter-spacing:.2px;line-height:1.25}
+  .brand-sub{font-size:10.5px;color:#8FA39D;font-family:'IBM Plex Mono';letter-spacing:.3px;}
+
+  .navgroup-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#6E8B84;margin:16px 10px 6px;font-family:'IBM Plex Mono';}
+  .navitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;font-size:13px;color:#C7D6D1;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;transition:background .12s;}
+  .navitem:hover{background:rgba(255,255,255,0.06);color:#fff;}
+  .navitem.active{background:var(--petrol);color:#fff;font-weight:500;}
+  .navitem .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55;flex-shrink:0;}
+
+  .sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);}
+  .role-pill{font-size:10.5px;font-family:'IBM Plex Mono';color:#8FA39D;padding:0 10px;margin-bottom:6px;}
+  select.role-select{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#EAF1EE;font-size:12.5px;padding:7px 8px;border-radius:6px;}
+
+  .main{display:flex;flex-direction:column;min-height:100vh;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;}
+  .topbar h1{font-size:17px;margin:0;font-weight:600;}
+  .topbar .path{font-family:'IBM Plex Mono';font-size:11px;color:var(--steel);margin-top:2px;}
+  .searchbox{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;color:var(--steel);width:260px;}
+  .content{padding:26px 28px 60px;flex:1;}
+
+  .grid{display:grid;gap:16px;}
+  .cols-4{grid-template-columns:repeat(4,1fr);}
+  .cols-3{grid-template-columns:repeat(3,1fr);}
+  .cols-2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:1100px){.cols-4{grid-template-columns:repeat(2,1fr);}.cols-3{grid-template-columns:repeat(2,1fr);}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;}
+  .card h3{margin:0 0 4px;font-size:12.5px;font-weight:500;color:var(--steel);text-transform:uppercase;letter-spacing:.4px;}
+  .stat-value{font-size:26px;font-weight:600;font-family:'IBM Plex Mono';margin-top:6px;}
+  .stat-sub{font-size:12px;color:var(--steel);margin-top:4px;}
+  .stat-sub.up{color:var(--green)}
+  .stat-sub.down{color:var(--red)}
+
+  .section-title{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 12px;}
+  .section-title h2{font-size:14.5px;margin:0;font-weight:600;}
+  .section-title .hint{font-size:12px;color:var(--steel);font-family:'IBM Plex Mono';}
+
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  thead th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--steel);border-bottom:1px solid var(--line);padding:9px 10px;font-weight:600;}
+  tbody td{padding:10px 10px;border-bottom:1px solid #EEF1EE;}
+  tbody tr:hover{background:#FAFBF9;}
+  .batchno{font-family:'IBM Plex Mono';background:var(--bg);padding:2px 6px;border-radius:4px;font-size:11.5px;border:1px solid var(--line);}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:100px;font-weight:500;white-space:nowrap;}
+  .b-amber{background:var(--amber-soft);color:#8a5116;}
+  .b-red{background:var(--red-soft);color:#8a3520;}
+  .b-green{background:var(--green-soft);color:#1f5138;}
+  .b-blue{background:var(--blue-soft);color:#22436b;}
+  .b-gray{background:#E7EBE7;color:#54615c;}
+
+  .btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;}
+  .btn:hover{border-color:#b9c2bd;}
+  .btn-primary{background:var(--petrol);border-color:var(--petrol);color:#fff;}
+  .btn-primary:hover{background:var(--petrol-light);}
+  .btn-sm{padding:5px 10px;font-size:11.5px;}
+
+  .kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;}
+  .kcol{background:#F3F5F1;border-radius:10px;padding:10px;min-width:216px;flex-shrink:0;}
+  .kcol-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px;font-size:11.5px;font-weight:600;color:var(--steel);text-transform:uppercase;letter-spacing:.3px;}
+  .kcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 11px;margin-bottom:8px;font-size:12px;cursor:default;}
+  .kcard .kc-name{font-weight:600;font-size:12.5px;margin-bottom:3px;}
+  .kcard .kc-meta{color:var(--steel);font-size:11px;margin-bottom:6px;}
+  .kcard .kc-val{font-family:'IBM Plex Mono';font-size:11.5px;color:var(--petrol);}
+
+  .phone{width:340px;margin:0 auto;background:var(--ink);border-radius:34px;padding:12px;box-shadow:0 20px 40px rgba(0,0,0,0.18);}
+  .phone-screen{background:var(--bg);border-radius:24px;overflow:hidden;min-height:640px;display:flex;flex-direction:column;}
+  .phone-status{display:flex;justify-content:space-between;padding:10px 18px 4px;font-family:'IBM Plex Mono';font-size:10px;color:var(--steel);}
+  .phone-head{padding:6px 18px 14px;}
+  .phone-head h2{font-size:15px;margin:0;}
+  .phone-head p{font-size:11px;color:var(--steel);margin:2px 0 0;}
+  .phone-body{padding:0 14px 18px;flex:1;overflow-y:auto;}
+  .visit-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;}
+  .visit-card .vc-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .visit-card .vc-name{font-weight:600;font-size:13px;}
+  .visit-card .vc-addr{font-size:11px;color:var(--steel);margin-top:2px;}
+  .visit-card .vc-time{font-family:'IBM Plex Mono';font-size:11px;color:var(--petrol);}
+  .visit-actions{display:flex;gap:6px;margin-top:10px;}
+  .visit-actions button{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:500;}
+  .visit-actions button.primary{background:var(--petrol);color:#fff;border-color:var(--petrol);}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;}
+  .tab{padding:9px 14px;font-size:12.5px;font-weight:500;color:var(--steel);cursor:pointer;border-bottom:2px solid transparent;}
+  .tab.active{color:var(--petrol);border-bottom-color:var(--petrol);}
+
+  .drawer-backdrop{position:fixed;inset:0;background:rgba(18,32,31,0.35);display:flex;justify-content:flex-end;z-index:40;}
+  .drawer{width:420px;background:#fff;height:100%;padding:22px;overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,0.12);}
+  .drawer h2{margin:0 0 2px;font-size:16px;}
+  .drawer .close{float:right;cursor:pointer;color:var(--steel);font-size:13px;}
+  .timeline-item{border-left:2px solid var(--line);padding:0 0 16px 16px;position:relative;margin-left:4px;}
+  .timeline-item::before{content:'';position:absolute;left:-5px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--petrol);}
+  .timeline-item .t-label{font-size:12.5px;font-weight:600;}
+  .timeline-item .t-date{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--steel);margin-bottom:3px;}
+  .timeline-item .t-note{font-size:12px;color:#3d4b47;}
+
+  .form-row{margin-bottom:12px;}
+  .form-row label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--steel);margin-bottom:5px;font-weight:600;}
+  .form-row input, .form-row select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;font-family:inherit;background:#fbfcfb;}
+
+  .warehouse-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .wtab{padding:7px 13px;border-radius:100px;border:1px solid var(--line);font-size:12px;cursor:pointer;background:#fff;}
+  .wtab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  .progress-track{height:6px;background:#E7EBE7;border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--petrol);border-radius:4px;}
+
+  .empty{text-align:center;padding:40px 10px;color:var(--steel);font-size:12.5px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+
+const {useState} = React;
+
+/* ---------------- Mock Data ---------------- */
+
+const WAREHOUSES = ["Bhiwandi WH-1","Vapi WH-2","Chennai WH-3"];
+
+const LEADS = [
+  {id:"L-2201", name:"Suvarna Polymers Pvt Ltd", source:"IndiaMART", product:"Titanium Dioxide", score:82, stage:"Quotation", owner:"R. Deshmukh", value:"₹4.2L"},
+  {id:"L-2202", name:"Kesari Coatings", source:"Website", product:"Calcium Carbonate", score:65, stage:"Lead", owner:"A. Nair", value:"₹1.1L"},
+  {id:"L-2203", name:"Om Shree Resins", source:"WhatsApp", product:"Bentonite", score:91, stage:"Sample", owner:"R. Deshmukh", value:"₹6.8L"},
+  {id:"L-2204", name:"Vindhya Additives Co.", source:"TradeIndia", product:"Silica", score:47, stage:"Negotiation", owner:"P. Iyer", value:"₹2.4L"},
+  {id:"L-2205", name:"Trident Pigments", source:"Google Ads", product:"Kaolin", score:74, stage:"Purchase Order", owner:"A. Nair", value:"₹9.0L"},
+];
+
+const PIPELINE_STAGES = ["Lead","Quotation","Sample","Purchase Order","Sales Order","Dispatch","Invoice","Payment","Support"];
+const PIPELINE = [
+  {id:"PL-01",name:"Suvarna Polymers",stage:"Quotation",val:"₹4.2L"},
+  {id:"PL-02",name:"Kesari Coatings",stage:"Lead",val:"₹1.1L"},
+  {id:"PL-03",name:"Om Shree Resins",stage:"Sample",val:"₹6.8L"},
+  {id:"PL-04",name:"Vindhya Additives",stage:"Sales Order",val:"₹2.4L"},
+  {id:"PL-05",name:"Trident Pigments",stage:"Purchase Order",val:"₹9.0L"},
+  {id:"PL-06",name:"Anmol Fillers",stage:"Dispatch",val:"₹3.3L"},
+  {id:"PL-07",name:"Coastal Chem",stage:"Invoice",val:"₹5.5L"},
+  {id:"PL-08",name:"Metro Solvents",stage:"Payment",val:"₹2.0L"},
+  {id:"PL-09",name:"Nakoda Industries",stage:"Support",val:"₹0.8L"},
+  {id:"PL-10",name:"Sagar Minerals",stage:"Lead",val:"₹1.6L"},
+  {id:"PL-11",name:"Deccan Resins",stage:"Sample",val:"₹4.9L"},
+];
+
+const INVENTORY = [
+  {code:"TIO2-R902", name:"Titanium Dioxide R-902", wh:"Bhiwandi WH-1", available:4200, reserved:900, damaged:20, qcHold:150, transit:600, unit:"kg", min:2000, max:8000},
+  {code:"CACO3-F1", name:"Calcium Carbonate Fine", wh:"Vapi WH-2", available:850, reserved:400, damaged:0, qcHold:0, transit:0, unit:"kg", min:1000, max:5000},
+  {code:"BENT-N200", name:"Bentonite N-200", wh:"Bhiwandi WH-1", available:6100, reserved:1200, damaged:40, qcHold:0, transit:300, unit:"kg", min:3000, max:9000},
+  {code:"SIL-A400", name:"Silica A-400", wh:"Chennai WH-3", available:1250, reserved:600, damaged:10, qcHold:200, transit:0, unit:"kg", min:1500, max:6000},
+  {code:"KAOL-Q1", name:"Kaolin Q-1", wh:"Vapi WH-2", available:3050, reserved:500, damaged:0, qcHold:0, transit:800, unit:"kg", min:2000, max:7000},
+  {code:"TALC-M60", name:"Talc Micro-60", wh:"Chennai WH-3", available:410, reserved:150, damaged:5, qcHold:0, transit:0, unit:"kg", min:800, max:4000},
+];
+
+const WMS_ORDERS = {
+  "Bhiwandi WH-1": [
+    {id:"SO-5510", customer:"Suvarna Polymers", product:"TiO2 R-902", qty:"2,000 kg", status:"Picking", urgent:true},
+    {id:"SO-5511", customer:"Anmol Fillers", product:"Bentonite N-200", qty:"1,200 kg", status:"Packing", urgent:false},
+    {id:"SO-5512", customer:"Deccan Resins", product:"TiO2 R-902", qty:"600 kg", status:"QC", urgent:false},
+    {id:"SO-5513", customer:"Coastal Chem", product:"Bentonite N-200", qty:"3,000 kg", status:"Pending", urgent:true},
+    {id:"SO-5514", customer:"Metro Solvents", product:"TiO2 R-902", qty:"400 kg", status:"Ready", urgent:false},
+    {id:"SO-5515", customer:"Nakoda Industries", product:"Bentonite N-200", qty:"800 kg", status:"Dispatch", urgent:false},
+    {id:"SO-5516", customer:"Sagar Minerals", product:"TiO2 R-902", qty:"1,500 kg", status:"Delivered", urgent:false},
+  ],
+  "Vapi WH-2": [
+    {id:"SO-5520", customer:"Kesari Coatings", product:"CaCO3 Fine", qty:"900 kg", status:"Pending", urgent:false},
+    {id:"SO-5521", customer:"Trident Pigments", product:"Kaolin Q-1", qty:"2,400 kg", status:"Picking", urgent:true},
+    {id:"SO-5522", customer:"Om Shree Resins", product:"Kaolin Q-1", qty:"1,100 kg", status:"Ready", urgent:false},
+  ],
+  "Chennai WH-3": [
+    {id:"SO-5530", customer:"Vindhya Additives", product:"Silica A-400", qty:"700 kg", status:"QC", urgent:false},
+    {id:"SO-5531", customer:"Coastal Chem", product:"Talc Micro-60", qty:"350 kg", status:"Dispatch", urgent:true},
+  ],
+};
+const WMS_STATUSES = ["Pending","Picking","Packing","QC","Ready","Dispatch","Delivered"];
+
+const VISITS = [
+  {id:1, name:"Suvarna Polymers Pvt Ltd", addr:"MIDC Phase 2, Bhiwandi", time:"09:30 AM", status:"upcoming"},
+  {id:2, name:"Kesari Coatings", addr:"Turbhe Industrial Estate, Navi Mumbai", time:"11:15 AM", status:"upcoming"},
+  {id:3, name:"Om Shree Resins", addr:"Vapi GIDC, Gujarat", time:"01:00 PM", status:"upcoming"},
+  {id:4, name:"Trident Pigments", addr:"Ankleshwar Industrial Area", time:"08:00 AM", status:"done"},
+];
+
+const USERS = [
+  {name:"Rohit Deshmukh", role:"Salesperson", scope:"Mumbai Territory", status:"Active"},
+  {name:"Anjali Nair", role:"Sales Manager", scope:"West Region", status:"Active"},
+  {name:"Priya Iyer", role:"Salesperson", scope:"Pune Territory", status:"Active"},
+  {name:"Suresh Patil", role:"Warehouse Manager", scope:"Bhiwandi WH-1", status:"Active"},
+  {name:"Fathima K.", role:"QC Officer", scope:"All Warehouses", status:"Active"},
+  {name:"Vikram Shah", role:"Finance", scope:"HQ", status:"Invited"},
+];
+
+const CUSTOMER_TIMELINE = [
+  {label:"Lead captured via IndiaMART", date:"12 Jul 2026", note:"Inquiry for Titanium Dioxide R-902, 2,000 kg/month."},
+  {label:"Quotation sent", date:"14 Jul 2026", note:"Quote #Q-1187 — ₹212/kg, 30-day credit."},
+  {label:"Sample dispatched", date:"18 Jul 2026", note:"2 kg sample via courier, batch TD-0621-A."},
+  {label:"Sample approved", date:"22 Jul 2026", note:"Lab feedback positive, purity within spec."},
+  {label:"Purchase order received", date:"25 Jul 2026", note:"PO #4471, 2,000 kg confirmed."},
+];
+
+/* ---------------- Small UI helpers ---------------- */
+
+function StatusBadge({status}){
+  const map = {
+    Pending:"b-gray", Picking:"b-blue", Packing:"b-blue", QC:"b-amber", Ready:"b-green",
+    Dispatch:"b-amber", Delivered:"b-green", Lead:"b-gray", Quotation:"b-blue",
+    Sample:"b-amber", "Purchase Order":"b-blue","Sales Order":"b-blue", Invoice:"b-amber",
+    Payment:"b-green", Support:"b-gray", Negotiation:"b-amber", Active:"b-green", Invited:"b-gray"
+  };
+  return <span className={"badge "+(map[status]||"b-gray")}>{status}</span>;
+}
+
+function stockLevel(item){
+  if(item.available < item.min) return "low";
+  if(item.available > item.max*0.85) return "high";
+  return "ok";
+}
+
+/* ---------------- Modules ---------------- */
+
+function Dashboard(){
+  const lowStock = INVENTORY.filter(i=>stockLevel(i)==="low");
+  return (
+    <div>
+      <div className="grid cols-4">
+        <div className="card">
+          <h3>Today's Sales</h3>
+          <div className="stat-value">₹18.4L</div>
+          <div className="stat-sub up">↑ 12% vs yesterday</div>
+        </div>
+        <div className="card">
+          <h3>Outstanding</h3>
+          <div className="stat-value">₹64.2L</div>
+          <div className="stat-sub down">₹9.1L overdue &gt;30 days</div>
+        </div>
+        <div className="card">
+          <h3>Open Leads</h3>
+          <div className="stat-value">37</div>
+          <div className="stat-sub">9 need follow-up today</div>
+        </div>
+        <div className="card">
+          <h3>Low Stock Items</h3>
+          <div className="stat-value">{lowStock.length}</div>
+          <div className="stat-sub down">Below reorder point</div>
+        </div>
+      </div>
+
+      <div className="grid cols-2" style={{marginTop:16}}>
+        <div className="card">
+          <h3 style={{marginBottom:12}}>Top Products (This Month)</h3>
+          {[
+            {n:"Titanium Dioxide R-902", v:82},
+            {n:"Bentonite N-200", v:68},
+            {n:"Kaolin Q-1", v:54},
+            {n:"Calcium Carbonate Fine", v:41},
+            {n:"Silica A-400", v:29},
+          ].map((p,idx)=>(
+            <div key={idx} style={{marginBottom:10}}>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:12.5,marginBottom:4}}>
+                <span>{p.n}</span><span className="mono" style={{color:"var(--steel)"}}>{p.v} MT</span>
+              </div>
+              <div className="progress-track"><div className="progress-fill" style={{width:p.v+"%"}}></div></div>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <h3 style={{marginBottom:12}}>Low Stock Alerts</h3>
+          {lowStock.length===0 ? <div className="empty">Nothing below reorder point.</div> :
+          <table><tbody>
+            {lowStock.map(i=>(
+              <tr key={i.code}>
+                <td><span className="batchno">{i.code}</span></td>
+                <td>{i.name}</td>
+                <td style={{color:"var(--steel)"}}>{i.wh}</td>
+                <td className="mono">{i.available} / {i.min} {i.unit}</td>
+                <td><span className="badge b-red">Reorder</span></td>
+              </tr>
+            ))}
+          </tbody></table>}
+        </div>
+      </div>
+
+      <div className="section-title"><h2>Top Customers</h2><span className="hint">by outstanding sales value, MTD</span></div>
+      <div className="card">
+        <table>
+          <thead><tr><th>Customer</th><th>Territory</th><th>Orders MTD</th><th>Value</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Trident Pigments</td><td>Ankleshwar</td><td className="mono">6</td><td className="mono">₹9.0L</td><td><StatusBadge status="Active"/></td></tr>
+            <tr><td>Om Shree Resins</td><td>Vapi</td><td className="mono">4</td><td className="mono">₹6.8L</td><td><StatusBadge status="Active"/></td></tr>
+            <tr><td>Coastal Chem</td><td>Chennai</td><td className="mono">5</td><td className="mono">₹5.5L</td><td><StatusBadge status="Active"/></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function CRM(){
+  const [selected, setSelected] = useState(null);
+  return (
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+        <div className="searchbox">🔍 <span>Search leads, customers...</span></div>
+        <button className="btn btn-primary">+ New Lead</button>
+      </div>
+      <div className="card" style={{padding:0}}>
+        <table>
+          <thead><tr><th>Lead</th><th>Source</th><th>Product Interest</th><th>AI Score</th><th>Stage</th><th>Owner</th><th>Value</th></tr></thead>
+          <tbody>
+            {LEADS.map(l=>(
+              <tr key={l.id} onClick={()=>setSelected(l)} style={{cursor:"pointer"}}>
+                <td>{l.name}<div style={{fontSize:10.5,color:"var(--steel)"}} className="mono">{l.id}</div></td>
+                <td>{l.source}</td>
+                <td>{l.product}</td>
+                <td>
+                  <span className={"badge "+(l.score>=75?"b-green":l.score>=55?"b-amber":"b-gray")}>{l.score}/100</span>
+                </td>
+                <td><StatusBadge status={l.stage}/></td>
+                <td style={{color:"var(--steel)"}}>{l.owner}</td>
+                <td className="mono">{l.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {selected && (
+        <div className="drawer-backdrop" onClick={()=>setSelected(null)}>
+          <div className="drawer" onClick={e=>e.stopPropagation()}>
+            <span className="close" onClick={()=>setSelected(null)}>Close ✕</span>
+            <h2>{selected.name}</h2>
+            <div style={{fontFamily:"'IBM Plex Mono'",fontSize:11,color:"var(--steel)",marginBottom:16}}>{selected.id} · {selected.source}</div>
+            <div style={{display:"flex",gap:8,marginBottom:20}}>
+              <StatusBadge status={selected.stage}/>
+              <span className="badge b-green">AI Score {selected.score}/100</span>
+            </div>
+            <h3 style={{fontSize:12,color:"var(--steel)",textTransform:"uppercase",marginBottom:10}}>Customer Timeline</h3>
+            {CUSTOMER_TIMELINE.map((t,idx)=>(
+              <div className="timeline-item" key={idx}>
+                <div className="t-label">{t.label}</div>
+                <div className="t-date">{t.date}</div>
+                <div className="t-note">{t.note}</div>
+              </div>
+            ))}
+            <button className="btn btn-primary" style={{width:"100%",marginTop:8}}>+ Log Follow-up</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Pipeline(){
+  return (
+    <div>
+      <div className="section-title" style={{marginTop:0}}>
+        <h2>Inquiry → Order Pipeline</h2>
+        <span className="hint">{PIPELINE.length} active deals</span>
+      </div>
+      <div className="kanban">
+        {PIPELINE_STAGES.map(stage=>{
+          const items = PIPELINE.filter(p=>p.stage===stage);
+          return (
+            <div className="kcol" key={stage}>
+              <div className="kcol-head"><span>{stage}</span><span>{items.length}</span></div>
+              {items.length===0 && <div style={{fontSize:11,color:"var(--steel)",padding:"6px 4px"}}>No deals</div>}
+              {items.map(it=>(
+                <div className="kcard" key={it.id}>
+                  <div className="kc-name">{it.name}</div>
+                  <div className="kc-meta">{it.id}</div>
+                  <div className="kc-val">{it.val}</div>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Inventory(){
+  const [wh, setWh] = useState("All");
+  const rows = wh==="All" ? INVENTORY : INVENTORY.filter(i=>i.wh===wh);
+  return (
+    <div>
+      <div className="warehouse-tabs">
+        <div className={"wtab "+(wh==="All"?"active":"")} onClick={()=>setWh("All")}>All Warehouses</div>
+        {WAREHOUSES.map(w=>(
+          <div key={w} className={"wtab "+(wh===w?"active":"")} onClick={()=>setWh(w)}>{w}</div>
+        ))}
+      </div>
+      <div className="card" style={{padding:0}}>
+        <table>
+          <thead><tr>
+            <th>Batch/SKU</th><th>Product</th><th>Warehouse</th><th>Available</th><th>Reserved</th>
+            <th>QC Hold</th><th>Damaged</th><th>Transit</th><th>Reorder Level</th><th>Status</th>
+          </tr></thead>
+          <tbody>
+            {rows.map(i=>{
+              const lvl = stockLevel(i);
+              return (
+                <tr key={i.code}>
+                  <td><span className="batchno">{i.code}</span></td>
+                  <td>{i.name}</td>
+                  <td style={{color:"var(--steel)"}}>{i.wh}</td>
+                  <td className="mono">{i.available.toLocaleString()} {i.unit}</td>
+                  <td className="mono" style={{color:"var(--steel)"}}>{i.reserved}</td>
+                  <td className="mono" style={{color:"var(--steel)"}}>{i.qcHold}</td>
+                  <td className="mono" style={{color:"var(--steel)"}}>{i.damaged}</td>
+                  <td className="mono" style={{color:"var(--steel)"}}>{i.transit}</td>
+                  <td className="mono" style={{color:"var(--steel)"}}>{i.min} - {i.max}</td>
+                  <td>
+                    {lvl==="low" && <span className="badge b-red">Reorder Now</span>}
+                    {lvl==="ok" && <span className="badge b-green">Healthy</span>}
+                    {lvl==="high" && <span className="badge b-amber">Overstock</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function WMS(){
+  const [wh, setWh] = useState(WAREHOUSES[0]);
+  const orders = WMS_ORDERS[wh] || [];
+  return (
+    <div>
+      <div className="warehouse-tabs">
+        {WAREHOUSES.map(w=>(
+          <div key={w} className={"wtab "+(wh===w?"active":"")} onClick={()=>setWh(w)}>{w}</div>
+        ))}
+      </div>
+      <div className="grid cols-4" style={{marginBottom:20}}>
+        <div className="card"><h3>Processing</h3><div className="stat-value">{orders.filter(o=>["Picking","Packing","QC"].includes(o.status)).length}</div></div>
+        <div className="card"><h3>Pending</h3><div className="stat-value">{orders.filter(o=>o.status==="Pending").length}</div></div>
+        <div className="card"><h3>Urgent</h3><div className="stat-value" style={{color:"var(--red)"}}>{orders.filter(o=>o.urgent).length}</div></div>
+        <div className="card"><h3>Ready / Dispatched</h3><div className="stat-value">{orders.filter(o=>["Ready","Dispatch","Delivered"].includes(o.status)).length}</div></div>
+      </div>
+
+      <div className="section-title" style={{marginTop:0}}>
+        <h2>Order Flow — {wh}</h2>
+        <span className="hint">Pending → Picking → Packing → QC → Ready → Dispatch → Delivered</span>
+      </div>
+      <div className="kanban">
+        {WMS_STATUSES.map(status=>{
+          const items = orders.filter(o=>o.status===status);
+          return (
+            <div className="kcol" key={status}>
+              <div className="kcol-head"><span>{status}</span><span>{items.length}</span></div>
+              {items.map(o=>(
+                <div className="kcard" key={o.id}>
+                  <div className="kc-name">{o.customer} {o.urgent && <span style={{color:"var(--red)"}}>●</span>}</div>
+                  <div className="kc-meta">{o.id} · {o.product}</div>
+                  <div className="kc-val">{o.qty}</div>
+                </div>
+              ))}
+              {items.length===0 && <div style={{fontSize:11,color:"var(--steel)",padding:"6px 4px"}}>—</div>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function SFA(){
+  const [tab,setTab] = useState("planner");
+  return (
+    <div>
+      <div className="tabs">
+        <div className={"tab "+(tab==="planner"?"active":"")} onClick={()=>setTab("planner")}>Daily Planner</div>
+        <div className={"tab "+(tab==="visit"?"active":"")} onClick={()=>setTab("visit")}>Visit Capture</div>
+        <div className={"tab "+(tab==="customers"?"active":"")} onClick={()=>setTab("customers")}>Customers</div>
+      </div>
+      <p style={{fontSize:12,color:"var(--steel)",marginBottom:18}}>Mobile-first view — this is how the module renders on a salesperson's phone.</p>
+      <div className="phone">
+        <div className="phone-screen">
+          <div className="phone-status"><span>9:41</span><span>●●● 4G 🔋</span></div>
+          {tab==="planner" && (
+            <React.Fragment>
+              <div className="phone-head"><h2>Today's Route</h2><p>Rohit Deshmukh · Mumbai Territory · 4 visits, 38 km</p></div>
+              <div className="phone-body">
+                {VISITS.map(v=>(
+                  <div className="visit-card" key={v.id}>
+                    <div className="vc-top">
+                      <div>
+                        <div className="vc-name">{v.name}</div>
+                        <div className="vc-addr">{v.addr}</div>
+                      </div>
+                      <div className="vc-time">{v.time}</div>
+                    </div>
+                    {v.status==="done" ? <span className="badge b-green" style={{marginTop:8}}>Visited</span> :
+                    <div className="visit-actions">
+                      <button>📍 Navigate</button>
+                      <button className="primary" onClick={()=>setTab("visit")}>Check In</button>
+                    </div>}
+                  </div>
+                ))}
+              </div>
+            </React.Fragment>
+          )}
+          {tab==="visit" && (
+            <React.Fragment>
+              <div className="phone-head"><h2>Visit Capture</h2><p>Suvarna Polymers Pvt Ltd</p></div>
+              <div className="phone-body">
+                <div className="visit-card">
+                  <div style={{fontSize:11,color:"var(--steel)",marginBottom:8}}>📍 GPS locked · 19.2183° N, 73.0297° E</div>
+                  <div className="form-row"><label>Check-in time</label><input defaultValue="09:32 AM" readOnly/></div>
+                  <div className="form-row"><label>Selfie verification</label>
+                    <div style={{height:90,border:"1px dashed var(--line)",borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:"var(--steel)"}}>📷 Tap to capture selfie</div>
+                  </div>
+                  <div className="form-row"><label>Product interest</label><select><option>Titanium Dioxide R-902</option><option>Bentonite N-200</option></select></div>
+                  <div className="form-row"><label>Meeting notes</label><input placeholder="Discussed pricing for Q3..."/></div>
+                  <div className="form-row"><label>Next follow-up</label><input type="date"/></div>
+                  <button className="btn btn-primary" style={{width:"100%"}}>Check Out &amp; Save Visit</button>
+                </div>
+              </div>
+            </React.Fragment>
+          )}
+          {tab==="customers" && (
+            <React.Fragment>
+              <div className="phone-head"><h2>My Customers</h2><p>18 accounts · Mumbai Territory</p></div>
+              <div className="phone-body">
+                {LEADS.map(l=>(
+                  <div className="visit-card" key={l.id}>
+                    <div className="vc-top">
+                      <div>
+                        <div className="vc-name">{l.name}</div>
+                        <div className="vc-addr">{l.product}</div>
+                      </div>
+                      <StatusBadge status={l.stage}/>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </React.Fragment>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Admin(){
+  const [tab,setTab]=useState("users");
+  const tabs = [["users","Users & Roles"],["warehouses","Warehouses"],["products","Products"],["customers","Customers"],["vendors","Vendors"]];
+  return (
+    <div>
+      <div className="tabs">
+        {tabs.map(([k,l])=>(
+          <div key={k} className={"tab "+(tab===k?"active":"")} onClick={()=>setTab(k)}>{l}</div>
+        ))}
+      </div>
+
+      {tab==="users" && (
+        <div className="card" style={{padding:0}}>
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Scope</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {USERS.map((u,i)=>(
+                <tr key={i}>
+                  <td>{u.name}</td><td>{u.role}</td><td style={{color:"var(--steel)"}}>{u.scope}</td>
+                  <td><StatusBadge status={u.status}/></td>
+                  <td><button className="btn btn-sm">Edit</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab==="warehouses" && (
+        <div className="grid cols-3">
+          {WAREHOUSES.map(w=>(
+            <div className="card" key={w}>
+              <h3>{w}</h3>
+              <div className="stat-value" style={{fontSize:18}}>78% capacity</div>
+              <div className="progress-track" style={{margin:"8px 0"}}><div className="progress-fill" style={{width:"78%"}}></div></div>
+              <div className="stat-sub">6 staff · 14 orders in progress</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab==="products" && (
+        <div className="card" style={{padding:0}}>
+          <table>
+            <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Unit</th></tr></thead>
+            <tbody>
+              {INVENTORY.map(i=>(
+                <tr key={i.code}>
+                  <td><span className="batchno">{i.code}</span></td><td>{i.name}</td>
+                  <td style={{color:"var(--steel)"}}>Specialty Chemicals</td><td>{i.unit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab==="customers" && (
+        <div className="card" style={{padding:0}}>
+          <table>
+            <thead><tr><th>Customer</th><th>GST</th><th>Credit Limit</th><th>Outstanding</th><th>Terms</th></tr></thead>
+            <tbody>
+              {LEADS.map(l=>(
+                <tr key={l.id}>
+                  <td>{l.name}</td><td className="mono" style={{color:"var(--steel)"}}>27AAB{l.id.slice(-4)}CZ5</td>
+                  <td className="mono">₹10.0L</td><td className="mono">₹2.4L</td><td>30 days</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab==="vendors" && (
+        <div className="card" style={{padding:0}}>
+          <table>
+            <thead><tr><th>Vendor</th><th>Rating</th><th>On-time Delivery</th><th>Payment Status</th></tr></thead>
+            <tbody>
+              <tr><td>Ashoka Minerals</td><td><span className="badge b-green">4.6 / 5</span></td><td className="mono">94%</td><td><span className="badge b-green">Current</span></td></tr>
+              <tr><td>Global Pigment Traders</td><td><span className="badge b-amber">3.8 / 5</span></td><td className="mono">81%</td><td><span className="badge b-amber">Due in 5 days</span></td></tr>
+              <tr><td>Konkan Chemicals</td><td><span className="badge b-green">4.9 / 5</span></td><td className="mono">98%</td><td><span className="badge b-green">Current</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- App Shell ---------------- */
+
+const NAV = [
+  {group:"Overview", items:[["dashboard","📊","Dashboard"]]},
+  {group:"Sales", items:[["crm","🧭","AI CRM"],["pipeline","🧬","Pipeline"],["sfa","📱","Field Sales (SFA)"]]},
+  {group:"Operations", items:[["inventory","📦","Inventory"],["wms","🏭","Warehouse (WMS)"]]},
+  {group:"System", items:[["admin","⚙️","Admin Panel"]]},
+];
+
+const TITLES = {
+  dashboard:["CEO Dashboard","overview / today"],
+  crm:["AI CRM","sales / crm"],
+  pipeline:["Inquiry → Order Pipeline","sales / pipeline"],
+  sfa:["Sales Force Automation","sales / sfa · mobile"],
+  inventory:["Inventory Management","operations / inventory"],
+  wms:["Warehouse Management","operations / wms"],
+  admin:["Admin Panel","system / admin"],
+};
+
+function App(){
+  const [view,setView] = useState("dashboard");
+  const [role,setRole] = useState("CEO / Director");
+
+  const renderView = () => {
+    switch(view){
+      case "dashboard": return <Dashboard/>;
+      case "crm": return <CRM/>;
+      case "pipeline": return <Pipeline/>;
+      case "sfa": return <SFA/>;
+      case "inventory": return <Inventory/>;
+      case "wms": return <WMS/>;
+      case "admin": return <Admin/>;
+      default: return <Dashboard/>;
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      <div className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">NG</div>
+          <div>
+            <div className="brand-name">OneERP</div>
+            <div className="brand-sub">NEELGIRI CHEMICALS</div>
+          </div>
+        </div>
+        {NAV.map(g=>(
+          <div key={g.group}>
+            <div className="navgroup-label">{g.group}</div>
+            {g.items.map(([key,icon,label])=>(
+              <button key={key} className={"navitem "+(view===key?"active":"")} onClick={()=>setView(key)}>
+                <span>{icon}</span><span>{label}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="sidebar-foot">
+          <div className="role-pill">VIEWING AS</div>
+          <select className="role-select" value={role} onChange={e=>setRole(e.target.value)}>
+            <option>CEO / Director</option>
+            <option>Sales Manager</option>
+            <option>Salesperson</option>
+            <option>Warehouse Manager</option>
+            <option>QC Officer</option>
+            <option>Finance / Accounts</option>
+            <option>Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="topbar">
+          <div>
+            <h1>{TITLES[view][0]}</h1>
+            <div className="path mono">{TITLES[view][1]}</div>
+          </div>
+          <div style={{display:"flex",gap:12,alignItems:"center"}}>
+            <div className="searchbox">🔍 <span>Search batch, customer, order...</span></div>
+            <div style={{width:34,height:34,borderRadius:"50%",background:"var(--petrol)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:600}}>RD</div>
+          </div>
+        </div>
+        <div className="content">
+          {renderView()}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

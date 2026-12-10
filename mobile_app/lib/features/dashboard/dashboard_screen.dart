@@ -78,7 +78,7 @@ class DashboardScreen extends StatelessWidget {
           ),
         ),
       ],
-      const SectionHeader(title: 'Follow-ups due', hint: '${pendingFollowUps} leads'),
+      SectionHeader(title: 'Follow-ups due', hint: '${pendingFollowUps} leads'),
       ...leads.where((l) => l.nextFollowUp.toLowerCase().contains('today') || l.nextFollowUp.toLowerCase().contains('overdue')).map(
             (l) => Card(
               margin: const EdgeInsets.only(bottom: 8),
@@ -129,7 +129,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ),
-      const SectionHeader(title: 'Low stock', hint: '${low.length} items'),
+      SectionHeader(title: 'Low stock', hint: '${low.length} items'),
       if (low.isEmpty) const EmptyState(message: 'Nothing below reorder point.'),
       ...low.map(
         (i) => Card(

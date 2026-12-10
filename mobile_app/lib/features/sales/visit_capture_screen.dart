@@ -86,7 +86,7 @@ class _VisitCaptureScreenState extends State<VisitCaptureScreen> {
             _label('Product interest'),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
-              initialValue: _product,
+              value: _product,
               items: ['PP Copolymer', 'Titanium Dioxide R-902', 'Bentonite N-200', 'Kaolin Q-1', 'Silica A-400']
                   .map((p) => DropdownMenuItem(value: p, child: Text(p)))
                   .toList(),

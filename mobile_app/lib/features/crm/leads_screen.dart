@@ -181,7 +181,7 @@ class _NewLeadSheetState extends State<_NewLeadSheet> {
               const TextField(decoration: InputDecoration(labelText: 'Phone number'), keyboardType: TextInputType.phone),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                initialValue: _source,
+                value: _source,
                 decoration: const InputDecoration(labelText: 'Source'),
                 items: ['Manual Entry', 'IndiaMART', 'TradeIndia', 'WhatsApp', 'Referral']
                     .map((s) => DropdownMenuItem(value: s, child: Text(s)))

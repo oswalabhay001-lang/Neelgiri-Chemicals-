@@ -172,7 +172,7 @@ class _OrderCreationScreenState extends State<OrderCreationScreen> {
             )
           else
             DropdownButtonFormField<String>(
-              initialValue: _manualWarehouse,
+              value: _manualWarehouse,
               decoration: const InputDecoration(labelText: 'Select warehouse'),
               items: MockData.warehouses.map((w) => DropdownMenuItem(value: w, child: Text(w))).toList(),
               onChanged: (v) => setState(() => _manualWarehouse = v),

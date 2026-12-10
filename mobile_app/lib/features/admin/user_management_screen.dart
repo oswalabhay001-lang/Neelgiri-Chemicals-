@@ -140,7 +140,7 @@ class _CreateUserSheetState extends State<_CreateUserSheet> {
               const TextField(decoration: InputDecoration(labelText: 'Email')),
               const SizedBox(height: 12),
               DropdownButtonFormField<AppRole>(
-                initialValue: _role,
+                value: _role,
                 decoration: const InputDecoration(labelText: 'Role'),
                 items: AppRole.values.map((r) => DropdownMenuItem(value: r, child: Text(r.label))).toList(),
                 onChanged: (v) => setState(() => _role = v ?? _role),

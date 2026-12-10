@@ -119,7 +119,7 @@ class _MainShellState extends State<MainShell> {
     final role = session.role;
     final nav = _navForRole(role);
     final index = _index.clamp(0, nav.length - 1);
-    final titles = [..._navForRole(role).map((e) => e.label)];
+    final titles = [...nav.map((e) => e.label)];
     titles[0] = _titleForRole[role] ?? 'Dashboard';
 
     return Scaffold(

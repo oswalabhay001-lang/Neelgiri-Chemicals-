@@ -80,6 +80,12 @@ class _WarehouseOrderCardState extends State<_WarehouseOrderCard> {
   final _remarksController = TextEditingController();
 
   @override
+  void dispose() {
+    _remarksController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final o = widget.order;
     return Card(

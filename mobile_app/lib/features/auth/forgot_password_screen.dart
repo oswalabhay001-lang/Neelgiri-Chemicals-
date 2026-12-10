@@ -16,6 +16,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _newPasswordController = TextEditingController();
   final _confirmController = TextEditingController();
 
+  @override
+  void dispose() {
+    _idController.dispose();
+    _newPasswordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
   Future<void> _requestOtp() async {
     final verified = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => OtpScreen(mobile: '98200 11234')),

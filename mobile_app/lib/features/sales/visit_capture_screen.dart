@@ -20,6 +20,12 @@ class _VisitCaptureScreenState extends State<VisitCaptureScreen> {
   final _notesController = TextEditingController();
   String _product = 'PP Copolymer';
 
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
   void _checkIn() {
     setState(() {
       _checkedIn = true;

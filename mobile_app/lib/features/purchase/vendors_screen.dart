@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../core/data/mock_data.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/widgets.dart';
 
 /// Vendor management — profile, products supplied, payment terms, and a
 /// quick performance read (rating, on-time delivery %) for the purchase

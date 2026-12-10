@@ -32,7 +32,7 @@ class NeedToPurchaseScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SectionHeader(title: 'Suggested purchases', hint: '${needs.length} items'),
+          SectionHeader(title: 'Suggested purchases', hint: '${needs.length} items'),
           ...needs.map((n) => Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: Padding(
